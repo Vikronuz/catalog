@@ -1,0 +1,29 @@
+{
+  "appId": "uz.vikron.kochcatalog",
+  "appName": "Koch-Chemie Каталог",
+  "webDir": "www",
+  "server": {
+    "url": "https://vikronuz.github.io/catalog/",
+    "androidScheme": "https",
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "backgroundColor": "#0b0b0c",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#0b0b0c",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "StatusBar": {
+      "backgroundColor": "#0b0b0c",
+      "style": "DARK",
+      "overlaysWebView": false
+    }
+  },
+  "appendUserAgent": "KochCatalogApp/1.0"
+}

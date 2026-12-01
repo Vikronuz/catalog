@@ -1,0 +1,19 @@
+{
+  "name": "koch-catalog-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Koch-Chemie Каталог — приложение Vikron Group (Android / iOS)",
+  "scripts": {
+    "assets": "capacitor-assets generate --android --iconBackgroundColor '#0b0b0c' --iconBackgroundColorDark '#0b0b0c' --splashBackgroundColor '#0b0b0c' --splashBackgroundColorDark '#0b0b0c'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/splash-screen": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0"
+  }
+}
