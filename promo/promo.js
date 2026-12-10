@@ -40,9 +40,9 @@ var css = `
 .ps-sale{background:radial-gradient(120% 140% at 85% 30%,#ff2a3d 0%,#c5001a 38%,#6d000c 75%,#2a0005 100%)}
 .ps-sale .in{width:55%}
 .ps-sale .bt{position:absolute;right:6px;bottom:-6px;width:38%;height:100%;z-index:2}
-.ps-sale .bt span{position:absolute;bottom:14px;width:40px;height:120px;border-radius:11px;background:#f2f2f4 center/contain no-repeat;box-shadow:0 10px 24px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.5) inset;animation:prFloat 3.2s ease-in-out infinite}
+.ps-sale .bt span{position:absolute;bottom:14px;width:42px;height:134px;background:center bottom/contain no-repeat;filter:drop-shadow(0 12px 10px rgba(0,0,0,.45)) drop-shadow(0 0 1px rgba(0,0,0,.4));animation:prFloat 3.2s ease-in-out infinite}
 .ps-sale .bt span:nth-child(1){left:2%;transform:rotate(-12deg);animation-delay:-.6s;bottom:8px}
-.ps-sale .bt span:nth-child(2){left:33%;height:134px;width:44px;z-index:2;animation-delay:-1.4s;bottom:18px}
+.ps-sale .bt span:nth-child(2){left:33%;height:150px;width:47px;z-index:2;animation-delay:-1.4s;bottom:18px}
 .ps-sale .bt span:nth-child(3){left:66%;transform:rotate(12deg);animation-delay:-2.2s;bottom:8px}
 .ps-sale .glow{position:absolute;right:6%;bottom:-40px;width:58%;height:90px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,224,0,.55),transparent);z-index:1;animation:prGlow 3s ease-in-out infinite}
 /* gold: тёмный с золотом и шарами */
@@ -78,9 +78,9 @@ var css = `
 #promoPop .ps .in{width:auto;right:16px;bottom:auto}
 #promoPop .ps .t{font-size:21px}
 #promoPop .ps-sale .bt{left:0;right:0;width:auto;height:130px;bottom:0}
-#promoPop .ps-sale .bt span{width:50px;height:126px;bottom:-14px}
+#promoPop .ps-sale .bt span{width:46px;height:140px;bottom:-8px}
 #promoPop .ps-sale .bt span:nth-child(1){left:calc(50% - 104px)}
-#promoPop .ps-sale .bt span:nth-child(2){left:calc(50% - 28px);width:56px;height:140px;bottom:-10px}
+#promoPop .ps-sale .bt span:nth-child(2){left:calc(50% - 26px);width:52px;height:158px;bottom:-4px}
 #promoPop .ps-sale .bt span:nth-child(3){left:calc(50% + 50px)}
 #promoPop .ps-sale .glow{left:15%;right:15%;width:auto}
 #promoPop .bd{padding:14px 16px 16px}
@@ -91,13 +91,15 @@ var css = `
 #promoPop .x{position:absolute;right:10px;top:10px;z-index:6;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font:600 18px/1 Inter,system-ui}
 @keyframes prFade{from{opacity:0}to{opacity:1}}
 @keyframes prPop{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:none}}
-/* новогодняя шапка и гирлянда */
-header .logo{position:relative}header.xmas{padding-top:22px}
-.xhat{position:absolute;left:-15px;top:-23px;width:30px;height:27px;transform:rotate(-22deg);transform-origin:70% 90%;pointer-events:none;animation:prHat 3s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
-@keyframes prHat{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(-16deg)}}
-.xlights{position:absolute;left:0;right:0;bottom:-5px;height:9px;pointer-events:none;display:flex;justify-content:space-around;overflow:hidden}
-.xlights i{width:6px;height:9px;border-radius:50% 50% 45% 45%;background:var(--lc);box-shadow:0 0 8px var(--lc);animation:prLight 1.6s ease-in-out infinite;animation-delay:var(--ld)}
-@keyframes prLight{0%,100%{opacity:1}50%{opacity:.25}}
+/* новогодняя шапка на KCx и гирлянда */
+header.xmas{padding-top:20px}
+.kcx{position:relative}
+.xhat{position:absolute;left:-9px;top:-22px;width:34px;height:30px;transform:rotate(-10deg);transform-origin:50% 90%;pointer-events:none;animation:prHat 4s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+@keyframes prHat{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(-6deg)}}
+.xlights{position:absolute;left:0;right:0;bottom:-9px;height:14px;pointer-events:none;overflow:visible}
+.xlights svg{display:block;width:100%;height:14px;overflow:visible}
+.xlights .b{animation:prLight 4s ease-in-out infinite}
+@keyframes prLight{0%,100%{opacity:1}50%{opacity:.35}}
 #xsnow{position:fixed;inset:0;width:100%;height:100%;z-index:95;pointer-events:none;transition:opacity 2.5s}
 `;
 var st = D.createElement('style'); st.textContent = css; D.head.appendChild(st);
@@ -219,25 +221,40 @@ function popup(){
   })();
 }
 
-/* ---------- шапка на логотипе и гирлянда ---------- */
+/* ---------- шапка на KCx и гирлянда ---------- */
+var HAT = '<svg class="xhat" viewBox="0 0 64 56" aria-hidden="true"><defs>' +
+  '<linearGradient id="xhR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3d3d"/><stop offset=".45" stop-color="#d40018"/><stop offset="1" stop-color="#7d000c"/></linearGradient>' +
+  '<linearGradient id="xhS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>' +
+  '<radialGradient id="xhF" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f1f1f1"/><stop offset="1" stop-color="#c9c9c9"/></radialGradient>' +
+  '<filter id="xhU" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs>' +
+  '<path d="M9 43 C10 28 20 13 36 8 C46 5 55 9 57 19 C54 15 50 15 47 17 C44 24 46 34 53 43 Z" fill="url(#xhR)"/>' +
+  '<path d="M47 17 C44 24 46 34 53 43 L43 43 C40 34 41 24 47 17 Z" fill="url(#xhS)"/>' +
+  '<path d="M18 30 C24 20 31 14 40 11" stroke="#fff" stroke-opacity=".18" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+  '<g filter="url(#xhU)"><rect x="5" y="39" width="52" height="13" rx="6.5" fill="url(#xhF)"/><circle cx="57" cy="21" r="6.2" fill="url(#xhF)"/></g></svg>';
 function hat(){
-  var logo = D.querySelector('header .logo');
-  if(!logo) return;
-  logo.insertAdjacentHTML('afterbegin',
-    '<svg class="xhat" viewBox="0 0 40 36" aria-hidden="true">' +
-    '<path d="M6 27 C9 14 17 5 29 4 C33 4 36 7 35 12 C33 9 30 9 28 11 C26 17 27 23 31 27 Z" fill="#d6001c"/>' +
-    '<path d="M29 4 C33 4 36 7 35 12 C33 9 30 9 28 11 Z" fill="#a30015"/>' +
-    '<rect x="3" y="24.5" width="31" height="8" rx="4" fill="#fff"/>' +
-    '<circle cx="35" cy="13" r="4.4" fill="#fff"/></svg>');
-  var hd0 = D.querySelector('header'); if(hd0) hd0.classList.add('xmas');
-  var fix = function(){ var sr = D.querySelector('.search'); if(hd0 && sr) sr.style.top = hd0.offsetHeight + 'px'; };
+  var box = D.querySelector('header .kcx');
+  var hd = D.querySelector('header');
+  if(box && X.hat !== false){ box.insertAdjacentHTML('beforeend', HAT); hd.classList.add('xmas'); }
+  var fix = function(){ var sr = D.querySelector('.search'); if(hd && sr) sr.style.top = hd.offsetHeight + 'px'; };
   fix(); W.addEventListener('load', fix); W.addEventListener('resize', fix);
-  if(X.lights !== false){
-    var cols = ['#ff3b3b', '#ffe000', '#38d36b', '#3fa9ff', '#ff7ad9'], h = '';
-    for(var k = 0; k < 24; k++) h += '<i style="--lc:' + cols[k % cols.length] + ';--ld:-' + ((k * 0.37) % 1.6).toFixed(2) + 's"></i>';
-    var hd = D.querySelector('header');
-    var l = D.createElement('div'); l.className = 'xlights'; l.innerHTML = h; hd.appendChild(l);
+  if(X.lights === false || !hd) return;
+  // тонкий провод с тёплыми огоньками — провисает дугами
+  var l = D.createElement('div'); l.className = 'xlights'; hd.appendChild(l);
+  function draw(){
+    var w = hd.clientWidth, n = Math.max(4, Math.round(w / 70)), step = w / n, p = 'M0 1', b = '';
+    for(var k = 0; k < n; k++){
+      var x0 = k * step, x1 = x0 + step, xm = x0 + step / 2;
+      p += ' Q' + xm.toFixed(1) + ' 13 ' + x1.toFixed(1) + ' 1';
+      [.28, .5, .72].forEach(function(t, m){
+        var x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * xm + t * t * x1, y = 2 * (1 - t) * t * 12 + 1;
+        var d = ((k * 3 + m) * 0.73 % 4).toFixed(2);
+        b += '<g class="b" style="animation-delay:-' + d + 's"><circle cx="' + x.toFixed(1) + '" cy="' + (y + 1.2).toFixed(1) + '" r="4" fill="#ffd89a" opacity=".22"/>' +
+             '<circle cx="' + x.toFixed(1) + '" cy="' + (y + 1.2).toFixed(1) + '" r="1.6" fill="#fff4dc"/></g>';
+      });
+    }
+    l.innerHTML = '<svg viewBox="0 0 ' + w + ' 14" preserveAspectRatio="none"><path d="' + p + '" fill="none" stroke="rgba(255,255,255,.22)" stroke-width=".8"/>' + b + '</svg>';
   }
+  draw(); W.addEventListener('resize', draw);
 }
 
 /* ---------- снег при открытии ---------- */
@@ -246,33 +263,37 @@ function snow(){
   var cx = cv.getContext('2d'); if(!cx) return;
   var dpr = Math.min(W.devicePixelRatio || 1, 2), w = 0, h = 0, flakes = [], t0 = performance.now();
   var RUN = (X.seconds || 10) * 1000, FADE = 2500;
+  // мягкая снежинка: светлый центр, размытый край
+  var sp = D.createElement('canvas'); sp.width = sp.height = 64;
+  var sx = sp.getContext('2d'), g = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.85)'); g.addColorStop(.7, 'rgba(240,246,255,.25)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  sx.fillStyle = g; sx.fillRect(0, 0, 64, 64);
   function size(){ w = innerWidth; h = innerHeight; cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   size(); W.addEventListener('resize', size);
-  var N = Math.round(Math.min(140, Math.max(60, w * h / 6000)));
+  var N = Math.round(Math.min(170, Math.max(80, w * h / 4500)));
+  // три слоя глубины: дальние мелкие и медленные, ближние крупные, размытые и быстрые
   function flake(top){
-    var r = Math.random() < .15 ? 3 + Math.random() * 2.5 : 0.8 + Math.random() * 2.2;
-    return {x: Math.random() * w, y: top ? -10 - Math.random() * h * .6 : Math.random() * h, r: r, vy: 22 + r * 16 + Math.random() * 18,
-      ph: Math.random() * 6.28, sw: 12 + Math.random() * 22, a: .55 + Math.random() * .45, star: r > 3};
+    var z = Math.random(), layer = z < .6 ? 0 : z < .92 ? 1 : 2;
+    var r = layer === 0 ? 1 + Math.random() * 1.3 : layer === 1 ? 2.2 + Math.random() * 1.8 : 5 + Math.random() * 4;
+    return {x: Math.random() * w, y: top ? -20 - Math.random() * h * .7 : Math.random() * h, r: r,
+      vy: (layer === 0 ? 28 : layer === 1 ? 48 : 85) + Math.random() * 18,
+      ph: Math.random() * 6.28, fr: .6 + Math.random() * 1.2, sw: 6 + r * 3 + Math.random() * 10,
+      a: layer === 0 ? .35 + Math.random() * .3 : layer === 1 ? .7 + Math.random() * .3 : .28 + Math.random() * .2, dx: 0};
   }
   for(var k = 0; k < N; k++) flakes.push(flake(true));
   var last = t0;
-  function star(f, x){
-    cx.save(); cx.translate(x, f.y); cx.rotate(f.ph); cx.strokeStyle = 'rgba(255,255,255,' + f.a + ')'; cx.lineWidth = 1.2; cx.beginPath();
-    for(var a = 0; a < 3; a++){ var ang = a * Math.PI / 3; cx.moveTo(-Math.cos(ang) * f.r * 1.6, -Math.sin(ang) * f.r * 1.6); cx.lineTo(Math.cos(ang) * f.r * 1.6, Math.sin(ang) * f.r * 1.6); }
-    cx.stroke(); cx.restore();
-  }
   function frame(t){
     var dt = Math.min((t - last) / 1000, .05); last = t;
-    var age = t - t0;
+    var age = t - t0, wind = 14 * Math.sin(age / 2300) + 8 * Math.sin(age / 900 + 1);
     cx.clearRect(0, 0, w, h);
     for(var k = 0; k < flakes.length; k++){
       var f = flakes[k];
-      f.y += f.vy * dt; f.ph += dt * .9;
-      var x = f.x + Math.sin(f.ph) * f.sw * .5;
-      if(f.y > h + 10){ if(age < RUN) { flakes[k] = flake(true); flakes[k].y = -10; } continue; }
-      if(f.star) star(f, x);
-      else { cx.beginPath(); cx.fillStyle = 'rgba(255,255,255,' + f.a + ')'; cx.arc(x, f.y, f.r, 0, 6.283); cx.fill(); }
+      f.y += f.vy * dt; f.ph += dt * f.fr; f.dx += wind * (f.r / 4) * dt;
+      var x = f.x + f.dx + Math.sin(f.ph) * f.sw * .5;
+      if(f.y > h + 20 || x < -30 || x > w + 30){ if(age < RUN){ flakes[k] = flake(true); flakes[k].y = -20; } else { f.y = h + 99; } continue; }
+      cx.globalAlpha = f.a; cx.drawImage(sp, x - f.r * 2, f.y - f.r * 2, f.r * 4, f.r * 4);
     }
+    cx.globalAlpha = 1;
     if(age > RUN && !cv.style.opacity){ cv.style.opacity = '0'; }
     if(age > RUN + FADE + 200){ cv.remove(); W.removeEventListener('resize', size); return; }
     requestAnimationFrame(frame);
@@ -283,7 +304,7 @@ function snow(){
 function start(){
   try{ slider(); }catch(e){}
   if(XON){
-    try{ if(X.hat !== false) hat(); }catch(e){}
+    try{ hat(); }catch(e){}
     try{ if(X.snow !== false) snow(); }catch(e){}
   }
   setTimeout(function(){ try{ popup(); }catch(e){} }, 1500);
