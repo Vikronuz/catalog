@@ -92,10 +92,10 @@ var css = `
 @keyframes prFade{from{opacity:0}to{opacity:1}}
 @keyframes prPop{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:none}}
 /* новогодняя шапка на KCx и гирлянда */
-header.xmas{padding-top:20px}
+header.xmas{padding-top:20px;overflow-x:clip}
 .kcx{position:relative}
-.xhat{position:absolute;left:-9px;top:-22px;width:34px;height:30px;transform:rotate(-10deg);transform-origin:50% 90%;pointer-events:none;animation:prHat 4s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
-@keyframes prHat{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(-6deg)}}
+.xhat{position:absolute;right:-3px;top:-21px;width:30px;height:27px;transform:scaleX(-1) rotate(-12deg);transform-origin:50% 90%;pointer-events:none;animation:prHat 4s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+@keyframes prHat{0%,100%{transform:scaleX(-1) rotate(-12deg)}50%{transform:scaleX(-1) rotate(-8deg)}}
 .xlights{position:absolute;left:0;right:0;bottom:-9px;height:14px;pointer-events:none;overflow:visible}
 .xlights svg{display:block;width:100%;height:14px;overflow:visible}
 .xlights .b{animation:prLight 4s ease-in-out infinite}
