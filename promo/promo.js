@@ -94,10 +94,10 @@ var css = `
 /* новогодняя шапка на KCx и гирлянда */
 header.xmas{padding-top:20px;overflow-x:clip}
 .kcx{position:relative}
-.xhat{position:absolute;right:-11px;top:-19px;width:32px;height:28px;transform-origin:30% 88%;pointer-events:none;animation:prHat 2.6s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
-.xhat .tip{transform-box:view-box;transform-origin:44px 14px;animation:prTip 2.6s ease-in-out infinite}
-@keyframes prHat{0%,100%{transform:rotate(18deg)}50%{transform:rotate(26deg) translateY(-1px)}}
-@keyframes prTip{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(10deg)}}
+.xhat{position:absolute;right:-13px;top:-18px;width:39px;height:31px;transform-origin:50% 80%;pointer-events:none;overflow:visible;animation:prHat 3.2s ease-in-out infinite;filter:drop-shadow(0 2px 2.5px rgba(0,0,0,.5))}
+.xhat .tip{transform-box:view-box;transform-origin:84px 40px;animation:prTip 3.2s ease-in-out infinite}
+@keyframes prHat{0%,100%{transform:rotate(14deg)}50%{transform:rotate(19deg)}}
+@keyframes prTip{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(12deg)}}
 .xlights{position:absolute;left:0;right:0;bottom:-9px;height:14px;pointer-events:none;overflow:visible}
 .xbody .view{overflow-x:clip}
 .xlrow{display:none;position:relative;height:14px;margin:-4px 0 -6px}
@@ -231,16 +231,43 @@ function popup(){
 }
 
 /* ---------- шапка на KCx и гирлянда ---------- */
-var HAT = '<svg class="xhat" viewBox="0 0 64 56" aria-hidden="true"><defs>' +
-  '<linearGradient id="xhR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3d3d"/><stop offset=".45" stop-color="#d40018"/><stop offset="1" stop-color="#7d000c"/></linearGradient>' +
-  '<linearGradient id="xhS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>' +
-  '<radialGradient id="xhF" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f1f1f1"/><stop offset="1" stop-color="#c9c9c9"/></radialGradient>' +
-  '<filter id="xhU" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs>' +
-  '<path d="M9 43 C10 28 20 13 36 8 C46 5 55 9 57 19 C54 15 50 15 47 17 C44 24 46 34 53 43 Z" fill="url(#xhR)"/>' +
-  '<path d="M47 17 C44 24 46 34 53 43 L43 43 C40 34 41 24 47 17 Z" fill="url(#xhS)"/>' +
-  '<path d="M18 30 C24 20 31 14 40 11" stroke="#fff" stroke-opacity=".18" stroke-width="2" fill="none" stroke-linecap="round"/>' +
-  '<g class="tip"><path d="M44 12 C50 10 56 13 57 19 C54 15 50 15 47 17 Z" fill="#b30014"/><circle cx="57" cy="21" r="6.2" fill="url(#xhF)" filter="url(#xhU)"/></g>' +
-  '<g filter="url(#xhU)"><rect x="5" y="39" width="52" height="13" rx="6.5" fill="url(#xhF)"/></g></svg>';
+// шапка Деда Мороза: бархатный конус, кончик свисает вправо, пушистый мех из мягких «комочков»
+var HAT = (function(){
+  var seed = 7, rnd = function(){ seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  var fur = function(cx, cy, rx, ry, n, rMin, rMax, id){
+    var s = '';
+    for(var k = 0; k < n; k++){
+      var a = rnd() * 6.283, d = Math.sqrt(rnd());
+      var x = cx + Math.cos(a) * rx * d, y = cy + Math.sin(a) * ry * d, r = rMin + rnd() * (rMax - rMin);
+      s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="url(#' + id + ')"/>';
+    }
+    return s;
+  };
+  // мех полосой вдоль поля шапки
+  var brim = '';
+  for(var k = 0; k < 26; k++){
+    var t = k / 25, x = 6 + t * 80, y = 62 - t * 8 + Math.sin(t * 3.1) * 1.5;
+    brim += fur(x, y, 3.5, 5.5, 5, 2.4, 4.4, 'xhF');
+  }
+  return '<svg class="xhat" viewBox="0 0 100 80" aria-hidden="true"><defs>' +
+    '<radialGradient id="xhR" cx=".32" cy=".28" r=".85"><stop offset="0" stop-color="#ff4b4b"/><stop offset=".45" stop-color="#d8051f"/><stop offset=".8" stop-color="#9c0012"/><stop offset="1" stop-color="#5e000a"/></radialGradient>' +
+    '<linearGradient id="xhS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>' +
+    '<radialGradient id="xhF" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3f3f3"/><stop offset="1" stop-color="#bfc3c8"/></radialGradient>' +
+    '<filter id="xhU" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></defs>' +
+    // конус
+    '<path d="M12 60 C15 40 28 20 48 13 C63 8 79 13 86 26 C89 32 88 38 85 42 C80 36 74 34 70 37 C70 45 74 52 82 57 Z" fill="url(#xhR)"/>' +
+    // складка и тень на правой стороне
+    '<path d="M70 37 C74 34 80 36 85 42 C84 33 78 27 70 27 C67 30 67 34 70 37 Z" fill="#000" opacity=".28"/>' +
+    '<path d="M62 22 C66 34 70 46 82 57 L72 59 C64 48 60 36 62 22 Z" fill="url(#xhS)"/>' +
+    '<path d="M22 50 C28 34 38 22 52 16" stroke="#fff" stroke-opacity=".22" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+    '<path d="M34 54 C38 42 46 30 58 22" stroke="#000" stroke-opacity=".18" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+    // мех
+    '<g filter="url(#xhU)">' + brim + '</g>' +
+    // свисающий кончик с помпоном (качается)
+    '<g class="tip"><path d="M84 39 C89 44 91 50 91 56" stroke="#a5000f" stroke-width="5.5" stroke-linecap="round" fill="none"/>' +
+    '<g filter="url(#xhU)">' + fur(91, 61, 5.5, 5.5, 24, 2.4, 3.8, 'xhF') + '</g></g>' +
+    '</svg>';
+})();
 function hat(){
   var hd = D.querySelector('header'), cr = D.querySelector('#v-catalog .ctrow .cr'), row = D.querySelector('#v-catalog .ctrow');
   // в Telegram шапка сайта скрыта — квадрат KCx с шапкой и гирлянда показываются в строке «Каталог продукции»
@@ -285,7 +312,9 @@ function snow(){
   // мягкая снежинка: светлый центр, размытый край
   var sp = D.createElement('canvas'); sp.width = sp.height = 64;
   var sx = sp.getContext('2d'), g = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.85)'); g.addColorStop(.7, 'rgba(240,246,255,.25)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  // в светлой теме белый снег не виден — делаем его голубовато-серым
+  if(D.documentElement.classList.contains('lt')){ g.addColorStop(0, 'rgba(150,178,212,1)'); g.addColorStop(.35, 'rgba(160,186,218,.85)'); g.addColorStop(.7, 'rgba(175,198,226,.3)'); g.addColorStop(1, 'rgba(190,210,232,0)'); }
+  else { g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.85)'); g.addColorStop(.7, 'rgba(240,246,255,.25)'); g.addColorStop(1, 'rgba(255,255,255,0)'); }
   sx.fillStyle = g; sx.fillRect(0, 0, 64, 64);
   function size(){ w = innerWidth; h = innerHeight; cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   size(); W.addEventListener('resize', size);
