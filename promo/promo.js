@@ -94,9 +94,18 @@ var css = `
 /* новогодняя шапка на KCx и гирлянда */
 header.xmas{padding-top:20px;overflow-x:clip}
 .kcx{position:relative}
-.xhat{position:absolute;right:-3px;top:-21px;width:30px;height:27px;transform:scaleX(-1) rotate(-12deg);transform-origin:50% 90%;pointer-events:none;animation:prHat 4s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
-@keyframes prHat{0%,100%{transform:scaleX(-1) rotate(-12deg)}50%{transform:scaleX(-1) rotate(-8deg)}}
+.xhat{position:absolute;right:-11px;top:-19px;width:32px;height:28px;transform-origin:30% 88%;pointer-events:none;animation:prHat 2.6s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+.xhat .tip{transform-box:view-box;transform-origin:44px 14px;animation:prTip 2.6s ease-in-out infinite}
+@keyframes prHat{0%,100%{transform:rotate(18deg)}50%{transform:rotate(26deg) translateY(-1px)}}
+@keyframes prTip{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(10deg)}}
 .xlights{position:absolute;left:0;right:0;bottom:-9px;height:14px;pointer-events:none;overflow:visible}
+.xbody .view{overflow-x:clip}
+.xlrow{display:none;position:relative;height:14px;margin:-4px 0 -6px}
+.xlrow .xlights{position:static}
+html.tg .xlrow{display:block}
+.ctrow .kcx{display:none;color:#fff;margin-left:2px}
+html.tg .ctrow .kcx{display:flex}
+.kcx sub{font-size:8px;vertical-align:baseline;position:relative;top:3px}
 .xlights svg{display:block;width:100%;height:14px;overflow:visible}
 .xlights .b{animation:prLight 4s ease-in-out infinite}
 @keyframes prLight{0%,100%{opacity:1}50%{opacity:.35}}
@@ -230,31 +239,41 @@ var HAT = '<svg class="xhat" viewBox="0 0 64 56" aria-hidden="true"><defs>' +
   '<path d="M9 43 C10 28 20 13 36 8 C46 5 55 9 57 19 C54 15 50 15 47 17 C44 24 46 34 53 43 Z" fill="url(#xhR)"/>' +
   '<path d="M47 17 C44 24 46 34 53 43 L43 43 C40 34 41 24 47 17 Z" fill="url(#xhS)"/>' +
   '<path d="M18 30 C24 20 31 14 40 11" stroke="#fff" stroke-opacity=".18" stroke-width="2" fill="none" stroke-linecap="round"/>' +
-  '<g filter="url(#xhU)"><rect x="5" y="39" width="52" height="13" rx="6.5" fill="url(#xhF)"/><circle cx="57" cy="21" r="6.2" fill="url(#xhF)"/></g></svg>';
+  '<g class="tip"><path d="M44 12 C50 10 56 13 57 19 C54 15 50 15 47 17 Z" fill="#b30014"/><circle cx="57" cy="21" r="6.2" fill="url(#xhF)" filter="url(#xhU)"/></g>' +
+  '<g filter="url(#xhU)"><rect x="5" y="39" width="52" height="13" rx="6.5" fill="url(#xhF)"/></g></svg>';
 function hat(){
-  var box = D.querySelector('header .kcx');
-  var hd = D.querySelector('header');
-  if(box && X.hat !== false){ box.insertAdjacentHTML('beforeend', HAT); hd.classList.add('xmas'); }
-  var fix = function(){ var sr = D.querySelector('.search'); if(hd && sr) sr.style.top = hd.offsetHeight + 'px'; };
+  var hd = D.querySelector('header'), cr = D.querySelector('#v-catalog .ctrow .cr'), row = D.querySelector('#v-catalog .ctrow');
+  // в Telegram шапка сайта скрыта — квадрат KCx с шапкой и гирлянда показываются в строке «Каталог продукции»
+  if(cr && X.hat !== false) cr.insertAdjacentHTML('beforeend', '<div class="kcx xk">KC<sub>x</sub></div>');
+  if(X.hat !== false) D.querySelectorAll('.kcx').forEach(function(b, n){ b.insertAdjacentHTML('beforeend', HAT.replace(/xh([RSFU])/g, 'xh$1' + n)); });
+  if(hd && X.hat !== false) hd.classList.add('xmas');
+  D.body.classList.add('xbody');
+  var fix = function(){ var sr = D.querySelector('.search'); if(hd && sr && hd.offsetHeight) sr.style.top = hd.offsetHeight + 'px'; };
   fix(); W.addEventListener('load', fix); W.addEventListener('resize', fix);
-  if(X.lights === false || !hd) return;
+  if(X.lights === false) return;
   // тонкий провод с тёплыми огоньками — провисает дугами
-  var l = D.createElement('div'); l.className = 'xlights'; hd.appendChild(l);
-  function draw(){
-    var w = hd.clientWidth, n = Math.max(4, Math.round(w / 70)), step = w / n, p = 'M0 1', b = '';
-    for(var k = 0; k < n; k++){
-      var x0 = k * step, x1 = x0 + step, xm = x0 + step / 2;
-      p += ' Q' + xm.toFixed(1) + ' 13 ' + x1.toFixed(1) + ' 1';
-      [.28, .5, .72].forEach(function(t, m){
-        var x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * xm + t * t * x1, y = 2 * (1 - t) * t * 12 + 1;
-        var d = ((k * 3 + m) * 0.73 % 4).toFixed(2);
-        b += '<g class="b" style="animation-delay:-' + d + 's"><circle cx="' + x.toFixed(1) + '" cy="' + (y + 1.2).toFixed(1) + '" r="4" fill="#ffd89a" opacity=".22"/>' +
-             '<circle cx="' + x.toFixed(1) + '" cy="' + (y + 1.2).toFixed(1) + '" r="1.6" fill="#fff4dc"/></g>';
-      });
+  function garland(host, cls){
+    if(!host) return;
+    var l = D.createElement('div'); l.className = 'xlights ' + cls; host.appendChild(l);
+    function draw(){
+      var w = host.clientWidth; if(!w) return;
+      var n = Math.max(4, Math.round(w / 70)), step = w / n, p = 'M0 1', b = '';
+      for(var k = 0; k < n; k++){
+        var x0 = k * step, x1 = x0 + step, xm = x0 + step / 2;
+        p += ' Q' + xm.toFixed(1) + ' 13 ' + x1.toFixed(1) + ' 1';
+        [.28, .5, .72].forEach(function(t, m){
+          var x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * xm + t * t * x1, y = 2 * (1 - t) * t * 12 + 1;
+          var d = ((k * 3 + m) * 0.73 % 4).toFixed(2);
+          b += '<g class="b" style="animation-delay:-' + d + 's"><circle cx="' + x.toFixed(1) + '" cy="' + (y + 1.2).toFixed(1) + '" r="4" fill="#ffd89a" opacity=".22"/>' +
+               '<circle cx="' + x.toFixed(1) + '" cy="' + (y + 1.2).toFixed(1) + '" r="1.6" fill="#fff4dc"/></g>';
+        });
+      }
+      l.innerHTML = '<svg viewBox="0 0 ' + w + ' 14" preserveAspectRatio="none"><path d="' + p + '" fill="none" stroke="rgba(255,255,255,.22)" stroke-width=".8"/>' + b + '</svg>';
     }
-    l.innerHTML = '<svg viewBox="0 0 ' + w + ' 14" preserveAspectRatio="none"><path d="' + p + '" fill="none" stroke="rgba(255,255,255,.22)" stroke-width=".8"/>' + b + '</svg>';
+    draw(); W.addEventListener('resize', draw); W.addEventListener('load', draw);
   }
-  draw(); W.addEventListener('resize', draw);
+  garland(hd, 'xh');
+  if(row && row.parentNode){ var g = D.createElement('div'); g.className = 'xlrow'; row.parentNode.insertBefore(g, row); garland(g, 'xr'); }
 }
 
 /* ---------- снег при открытии ---------- */
