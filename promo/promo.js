@@ -91,13 +91,14 @@ var css = `
 #promoPop .x{position:absolute;right:10px;top:10px;z-index:6;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font:600 18px/1 Inter,system-ui}
 @keyframes prFade{from{opacity:0}to{opacity:1}}
 @keyframes prPop{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:none}}
-/* новогодняя шапка на KCx и гирлянда */
+.kcx.chr{width:40px;height:40px;flex:0 0 40px;position:relative;padding:0;border:0!important;border-image:none!important;background:none;color:transparent;overflow:visible}
+.kcx.chr svg.lg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+.kcx.chr .hat{transform-box:view-box;transform-origin:68px 12px;animation:prHat 3.6s ease-in-out infinite}
+.kcx.chr .tip{transform-box:view-box;transform-origin:104px -6px;animation:prTip 3.6s ease-in-out infinite}
+.kcx.chr .sp{transform-box:fill-box;transform-origin:center;animation:prTw 3.4s ease-in-out infinite}
+@keyframes prHat{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(2deg)}}
+@keyframes prTip{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
 header.xmas{padding-top:20px;overflow-x:clip}
-.kcx{position:relative}
-.xhat{position:absolute;right:-11px;top:-19px;width:32px;height:28px;transform-origin:30% 88%;pointer-events:none;animation:prHat 2.6s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
-.xhat .tip{transform-box:view-box;transform-origin:44px 14px;animation:prTip 2.6s ease-in-out infinite}
-@keyframes prHat{0%,100%{transform:rotate(18deg)}50%{transform:rotate(26deg) translateY(-1px)}}
-@keyframes prTip{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(10deg)}}
 .xlights{position:absolute;left:0;right:0;bottom:-9px;height:14px;pointer-events:none;overflow:visible}
 .xbody .view{overflow-x:clip}
 .xlrow{display:none;position:relative;height:14px;margin:-4px 0 -6px}
@@ -231,21 +232,62 @@ function popup(){
 }
 
 /* ---------- шапка на KCx и гирлянда ---------- */
-var HAT = '<svg class="xhat" viewBox="0 0 64 56" aria-hidden="true"><defs>' +
-  '<linearGradient id="xhR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3d3d"/><stop offset=".45" stop-color="#d40018"/><stop offset="1" stop-color="#7d000c"/></linearGradient>' +
-  '<linearGradient id="xhS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>' +
-  '<radialGradient id="xhF" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f1f1f1"/><stop offset="1" stop-color="#c9c9c9"/></radialGradient>' +
-  '<filter id="xhU" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs>' +
-  '<path d="M9 43 C10 28 20 13 36 8 C46 5 55 9 57 19 C54 15 50 15 47 17 C44 24 46 34 53 43 Z" fill="url(#xhR)"/>' +
-  '<path d="M47 17 C44 24 46 34 53 43 L43 43 C40 34 41 24 47 17 Z" fill="url(#xhS)"/>' +
-  '<path d="M18 30 C24 20 31 14 40 11" stroke="#fff" stroke-opacity=".18" stroke-width="2" fill="none" stroke-linecap="round"/>' +
-  '<g class="tip"><path d="M44 12 C50 10 56 13 57 19 C54 15 50 15 47 17 Z" fill="#b30014"/><circle cx="57" cy="21" r="6.2" fill="url(#xhF)" filter="url(#xhU)"/></g>' +
-  '<g filter="url(#xhU)"><rect x="5" y="39" width="52" height="13" rx="6.5" fill="url(#xhF)"/></g></svg>';
+// логотип KCx: хромированная рамка, объёмные буквы; шапка Деда Мороза надета наискось на правый верхний угол
+function LOGO(n, withHat){
+  var id = function(s){ return s + n; };
+  var chrome = '<stop offset="0" stop-color="#ffffff"/><stop offset=".18" stop-color="#b9bec3"/><stop offset=".38" stop-color="#f7f9fa"/><stop offset=".55" stop-color="#5c6167"/><stop offset=".72" stop-color="#eef1f3"/><stop offset="1" stop-color="#8b9096"/>';
+  var s = '<svg class="lg" viewBox="0 0 100 100" aria-hidden="true"><defs>' +
+    '<linearGradient id="' + id('kF') + '" x1="0" y1="0" x2="1" y2="1">' + chrome + '</linearGradient>' +
+    '<linearGradient id="' + id('kT') + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#e4e7ea"/><stop offset=".52" stop-color="#6f757c"/><stop offset=".7" stop-color="#f1f3f5"/><stop offset="1" stop-color="#9da2a8"/></linearGradient>' +
+    '<radialGradient id="' + id('kB') + '" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#34363a"/><stop offset=".6" stop-color="#1a1b1e"/><stop offset="1" stop-color="#0c0d0f"/></radialGradient>' +
+    '<radialGradient id="' + id('hR') + '" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#e8242b"/><stop offset=".45" stop-color="#bb0f1b"/><stop offset=".8" stop-color="#820812"/><stop offset="1" stop-color="#4a030a"/></radialGradient>' +
+    '<linearGradient id="' + id('hW') + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#efefed"/><stop offset="1" stop-color="#b4b6b9"/></linearGradient>' +
+    '<radialGradient id="' + id('hP') + '" cx=".38" cy=".32" r=".72"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ebebe9"/><stop offset="1" stop-color="#a3a6aa"/></radialGradient>' +
+    '<filter id="' + id('hU') + '" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".45" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>' +
+      '<feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="8" result="n2"/><feColorMatrix in="n2" type="matrix" values="0 0 0 0 .78 0 0 0 0 .78 0 0 0 0 .8 0 0 0 .5 0" result="g"/><feComposite in="g" in2="d" operator="in" result="gt"/><feBlend in="gt" in2="d" mode="multiply"/></filter>' +
+    '<filter id="' + id('hV') + '" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="1.8" numOctaves="2" seed="5" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gt"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gt"/></feMerge></filter>' +
+    '<filter id="' + id('hS') + '" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>' +
+    // рамка и поле
+    '<rect x="1" y="1" width="98" height="98" fill="url(#' + id('kF') + ')"/>' +
+    '<rect x="1.5" y="1.5" width="97" height="97" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>' +
+    '<rect x="9" y="9" width="82" height="82" fill="url(#' + id('kB') + ')"/>' +
+    '<rect x="9" y="9" width="82" height="82" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="1.4"/>' +
+    // буквы
+    '<g font-family="Inter,Arial,sans-serif" font-weight="900">' +
+      '<text x="19.5" y="63.5" font-size="30" letter-spacing="-2" fill="#000" opacity=".7">KC</text>' +
+      '<text x="18" y="62" font-size="30" letter-spacing="-2" fill="url(#' + id('kT') + ')">KC</text>' +
+      '<text x="58.5" y="70.5" font-size="21" fill="#000" opacity=".7">x</text>' +
+      '<text x="57" y="69" font-size="21" fill="url(#' + id('kT') + ')">x</text></g>' +
+    // полоски справа
+    '<rect x="66" y="19" width="15" height="4.5" fill="url(#' + id('kT') + ')"/><rect x="66" y="77" width="15" height="4.5" fill="url(#' + id('kT') + ')"/>' +
+    // искры
+    '<path class="sp" d="M3 -6 L4.6 1.4 L12 3 L4.6 4.6 L3 12 L1.4 4.6 L-6 3 L1.4 1.4 Z" fill="#fff"/>' +
+    '<path class="sp" style="animation-delay:-1.7s" d="M20 32 L21 37 L26 38 L21 39 L20 44 L19 39 L14 38 L19 37 Z" fill="#fff"/>';
+  if(withHat) s +=
+    '<g class="hat">' +
+    // купол
+    '<path d="M28 4 C25 -24 44 -43 68 -44 C88 -45 102 -31 107 -12 C110 -1 111 8 110 15 L98 18 C97 7 92 0 84 -2 Z" fill="url(#' + id('hR') + ')" filter="url(#' + id('hV') + ')"/>' +
+    '<g fill="none" stroke-linecap="round" filter="url(#' + id('hS') + ')">' +
+      '<path d="M50 -37 C60 -24 68 -10 72 4" stroke="#3d0206" stroke-opacity=".6" stroke-width="4"/>' +
+      '<path d="M76 -42 C88 -28 95 -12 97 6" stroke="#3d0206" stroke-opacity=".65" stroke-width="4.5"/>' +
+      '<path d="M62 -33 C70 -24 76 -14 80 -2" stroke="#ff6b6b" stroke-opacity=".35" stroke-width="3"/>' +
+      '<path d="M36 -12 C40 -24 50 -32 62 -34" stroke="#ff8080" stroke-opacity=".45" stroke-width="3.5"/></g>' +
+    // кончик и помпон
+    '<g class="tip"><path d="M104 -8 C111 0 116 12 116 24" stroke="#7a0710" stroke-width="10" stroke-linecap="round" fill="none"/>' +
+      '<path d="M106 -6 C111 1 114 10 114 20" stroke="#b3121d" stroke-width="3" stroke-linecap="round" fill="none" opacity=".6"/>' +
+      '<circle cx="116" cy="33" r="13" fill="url(#' + id('hP') + ')" filter="url(#' + id('hU') + ')"/></g>' +
+    // меховая оторочка через угол
+    '<g transform="rotate(22 68 9)"><rect x="26" y="2" width="86" height="22" rx="11" fill="#000" opacity=".35" filter="url(#' + id('hS') + ')" transform="translate(0 4)"/>' +
+      '<rect x="26" y="-1" width="86" height="22" rx="11" fill="url(#' + id('hW') + ')" filter="url(#' + id('hU') + ')"/>' +
+      '<path d="M34 4 C54 1 84 1 104 4" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".85" filter="url(#' + id('hS') + ')"/></g>' +
+    '</g>';
+  return s + '</svg>';
+}
 function hat(){
   var hd = D.querySelector('header'), cr = D.querySelector('#v-catalog .ctrow .cr'), row = D.querySelector('#v-catalog .ctrow');
   // в Telegram шапка сайта скрыта — квадрат KCx с шапкой и гирлянда показываются в строке «Каталог продукции»
   if(cr && X.hat !== false) cr.insertAdjacentHTML('beforeend', '<div class="kcx xk">KC<sub>x</sub></div>');
-  if(X.hat !== false) D.querySelectorAll('.kcx').forEach(function(b, n){ b.insertAdjacentHTML('beforeend', HAT.replace(/xh([RSFU])/g, 'xh$1' + n)); });
+  D.querySelectorAll('.kcx').forEach(function(b, n){ b.classList.add('chr'); b.innerHTML = LOGO(n, X.hat !== false); });
   if(hd && X.hat !== false) hd.classList.add('xmas');
   D.body.classList.add('xbody');
   var fix = function(){ var sr = D.querySelector('.search'); if(hd && sr && hd.offsetHeight) sr.style.top = hd.offsetHeight + 'px'; };
@@ -285,7 +327,9 @@ function snow(){
   // мягкая снежинка: светлый центр, размытый край
   var sp = D.createElement('canvas'); sp.width = sp.height = 64;
   var sx = sp.getContext('2d'), g = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.85)'); g.addColorStop(.7, 'rgba(240,246,255,.25)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  // в светлой теме белый снег не виден — делаем его голубовато-серым
+  if(D.documentElement.classList.contains('lt')){ g.addColorStop(0, 'rgba(150,178,212,1)'); g.addColorStop(.35, 'rgba(160,186,218,.85)'); g.addColorStop(.7, 'rgba(175,198,226,.3)'); g.addColorStop(1, 'rgba(190,210,232,0)'); }
+  else { g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.85)'); g.addColorStop(.7, 'rgba(240,246,255,.25)'); g.addColorStop(1, 'rgba(255,255,255,0)'); }
   sx.fillStyle = g; sx.fillRect(0, 0, 64, 64);
   function size(){ w = innerWidth; h = innerHeight; cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   size(); W.addEventListener('resize', size);
