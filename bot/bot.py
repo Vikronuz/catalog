@@ -24,12 +24,14 @@ CATALOG_BUTTON = "📖 Каталог / Katalog"
 START_TEXT = (
     "👋 Здравствуйте! Это каталог Koch-Chemie от Vikron Group — официального "
     "партнёра Koch-Chemie в Узбекистане.\n"
-    "Нажмите «" + CATALOG_BUTTON + "», чтобы открыть продукцию, видео и калькулятор разведения.\n"
+    "Нажмите «" + CATALOG_BUTTON + "», чтобы открыть продукцию, видео и калькулятор разведения. "
+    "При первом входе каталог попросит короткую регистрацию: имя и телефон в одно касание.\n"
     "\n"
     "👋 Assalomu alaykum! Bu Vikron Group — Koch-Chemie kompaniyasining "
     "O‘zbekistondagi rasmiy hamkori katalogi.\n"
     "Mahsulotlar, videolar va suyultirish kalkulyatorini ko‘rish uchun "
-    "«" + CATALOG_BUTTON + "» tugmasini bosing.\n"
+    "«" + CATALOG_BUTTON + "» tugmasini bosing. "
+    "Birinchi kirishda katalog qisqa ro‘yxatdan o‘tishni taklif qiladi: ism va telefon bir bosishda.\n"
     "\n"
     "📞 Заказ и вопросы / Buyurtma va savollar: " + PHONE
 )
