@@ -185,9 +185,44 @@ function staffAction_(d){
     meetSend_(tg4, '👋 Вас добавили в команду Vikron Group (' + label.toLowerCase() + ').\nОткройте каталог: в «Контактах» появилась «Панель Vikron» — точки, встречи и итоги.', {text: '🧭 Открыть панель', url: MEET_CATALOG + '?open=staff'});
     return;
   }
+  if(d.action === 'delete_point'){
+    // Только руководитель. Строки не стираются насовсем: переносятся в лист «Удалённые», откуда их можно вернуть вручную.
+    var code5 = String(d.code || '').trim(); if(!code5) return;
+    var inv5 = meetRows_(INV_SHEET, INV_COLS), ci = inv5.c('Код'), pt = null;
+    for(var i5 = 0; i5 < inv5.vals.length; i5++) if(String(inv5.vals[i5][ci]).trim() === code5){ pt = inv5.vals[i5]; break; }
+    if(!pt) return;
+    var name5 = String(pt[inv5.c('Точка')] || ''), tg5 = String(pt[inv5.c('tg_id')] || '').trim();
+    staffArchive_(MEET_SHEET, MEET_COLS, 'Код точки', code5, me);
+    staffArchive_(VISIT_SHEET, VISIT_COLS, 'Код точки', code5, me);
+    staffArchive_(INV_SHEET, INV_COLS, 'Код', code5, me);
+    var cl = '';
+    if(d.removeClient && tg5 && !staffFind_(tg5)){
+      var csh = sheet_('clients'), cn = csh.getLastRow() - 1;
+      if(cn > 0){
+        var cv = csh.getRange(2, 1, cn, csh.getLastColumn()).getValues();
+        for(var j5 = cv.length - 1; j5 >= 0; j5--) if(String(cv[j5][2]).trim() === tg5){ staffTrash_(['Клиенты'].concat(cv[j5]), me); csh.deleteRow(j5 + 2); cl = ' вместе с регистрацией клиента'; }
+      }
+    }
+    notify_('🗑 ' + meetEsc_(me.name) + ' удалил точку <b>' + meetEsc_(name5) + '</b>' + cl + '. Строки перенесены в лист «Удалённые».');
+    return;
+  }
   if(d.action === 'remove_role'){
     var ex2 = staffFind_(String(d.tg || '')); if(!ex2 || ex2.tg === me.tg) return;
     meetSheet_(STAFF_SHEET, STAFF_COLS).getRange(ex2.row, 4).setValue('');
     return;
   }
+}
+
+/* ---------- «Удалённые»: корзина для строк, убранных из панели ---------- */
+var TRASH_SHEET = 'Удалённые';
+function staffTrash_(row, me){
+  var sh = meetSheet_(TRASH_SHEET, ['Удалено', 'Кто', 'Лист', 'Данные строки…']);
+  sh.appendRow([new Date(), me.name].concat(row));
+}
+function staffArchive_(name, cols, key, val, me){
+  var r = meetRows_(name, cols), k = r.c(key), n = 0;
+  if(k < 0 || !r.vals.length) return 0;
+  var all = r.sh.getRange(2, 1, r.vals.length, r.sh.getLastColumn()).getValues();
+  for(var i = all.length - 1; i >= 0; i--) if(String(all[i][k]).trim() === val){ staffTrash_([name].concat(all[i]), me); r.sh.deleteRow(i + 2); n++; }
+  return n;
 }
