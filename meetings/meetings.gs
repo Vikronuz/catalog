@@ -17,8 +17,8 @@ var INV_SHEET = 'Приглашения';
 var MEET_CATALOG = 'https://vikronuz.github.io/catalog/';
 var MEET_BOT = 'vikron_koch_bot';
 var MEET_COLS = ['ID', 'Код точки', 'Точка', 'Менеджер', 'Телефон менеджера', 'Дата', 'Время', 'Обсудим', 'Привезём',
-  'Итог встречи', 'Статус', 'Комментарий клиента', 'tg_id', 'Итог отправлен', 'Накануне отправлено', 'Утром отправлено', 'Обновлено'];
-var INV_COLS = ['Код', 'Точка', 'Тип', 'Регион', 'Город', 'Менеджер', 'Телефон менеджера', 'tg_id', 'Телефон клиента', 'Зарегистрирован', 'Ссылка'];
+  'Итог встречи', 'Статус', 'Комментарий клиента', 'tg_id', 'Итог отправлен', 'Накануне отправлено', 'Утром отправлено', 'Обновлено', 'tg менеджера'];
+var INV_COLS = ['Код', 'Точка', 'Тип', 'Регион', 'Город', 'Менеджер', 'Телефон менеджера', 'tg_id', 'Телефон клиента', 'Зарегистрирован', 'Ссылка', 'tg менеджера'];
 var MEET_STATUS = {'Назначена': 'planned', 'Подтверждена': 'confirmed', 'Перенесена': 'moved', 'Прошла': 'done', 'Отменена': 'cancelled'};
 // тип точки — как в регистрации каталога
 var MEET_TYPES = ['wash', 'studio', 'shop', 'opt', 'company', 'private'];
@@ -89,6 +89,7 @@ function meetOnPost_(data){
     if(!data) return;
     if(data.invite && (data.kind === 'register' || data.kind === 'update' || data.kind === 'invite_link')) meetLink_(data);
     if(data.kind === 'meeting') meetAction_(data);
+    if(data.kind === 'staff' && typeof staffAction_ === 'function') staffAction_(data);   // панель сотрудников: staff.gs
   }catch(err){ Logger.log('meetOnPost_: ' + err); }
 }
 function meetLink_(data){
@@ -171,11 +172,13 @@ function meetWhen_(day){
   var w = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'][d.getDay()];
   return w + ' ' + day.slice(8, 10) + '.' + day.slice(5, 7);
 }
-function meetSend_(chatId, html){
+function meetSend_(chatId, html, btn){   // btn: {text, url}; null — без кнопки; по умолчанию «Подтвердить или перенести»
   var token = PropertiesService.getScriptProperties().getProperty('BOT_TOKEN'); if(!token || !chatId) return false;
+  if(btn === undefined) btn = {text: '🗓 Подтвердить или перенести', url: MEET_CATALOG + '?open=meetings'};
+  var msg = {chat_id: chatId, text: html, parse_mode: 'HTML', disable_web_page_preview: true};
+  if(btn) msg.reply_markup = {inline_keyboard: [[{text: btn.text, web_app: {url: btn.url}}]]};
   var res = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    payload: JSON.stringify({chat_id: chatId, text: html, parse_mode: 'HTML', disable_web_page_preview: true,
-      reply_markup: {inline_keyboard: [[{text: '🗓 Подтвердить или перенести', web_app: {url: MEET_CATALOG + '?open=meetings'}}]]}})});
+    payload: JSON.stringify(msg)});
   return res.getResponseCode() === 200;
 }
 function meetNotify_(text){ notify_(meetEsc_(text)); }   // в чаты из свойства CHAT_ID, как заявки и заказы
