@@ -30,6 +30,10 @@ jobs:
           if [ ! -f site/index.html ]; then d=$(dirname $(find site -name index.html | head -1)); cp -r "$d"/. site/; fi
           touch site/.nojekyll
           ls site | head
+      - name: Unzip test build (test/*.zip -> /test/)
+        run: |
+          t=$(ls -t test/*.zip 2>/dev/null | head -1 || true)
+          if [ -n "$t" ]; then mkdir -p site/test && unzip -q "$t" -d site/test && echo "Test: $t"; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
