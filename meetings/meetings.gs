@@ -1,7 +1,8 @@
 /* ================== Встречи и приглашения (каталог v19) ==================
  * Google Apps Script той же Google Таблицы «Клиенты и заказы Koch-Chemie».
  * Нужно: свойство скрипта BOT_TOKEN (токен @vikron_koch_bot) — уже используется для статусов заказов.
- * Необязательно: свойство MANAGERS_CHAT — chat_id группы/менеджера, куда бот пишет «клиент подтвердил / перенёс».
+ * Сообщения менеджерам («зарегистрировался», «подтвердил», «перенёс») идут в те же чаты, что и заявки (свойство CHAT_ID).
+ * Использует verify_() и notify_() из Код.gs.
  *
  * Лист «Приглашения»: одна строка = одна точка, которую пригласили в бот.
  *   Код заполняется сам, «Ссылка» — тоже. Эту ссылку (или QR-код с ней) сотрудник даёт клиенту.
@@ -41,7 +42,9 @@ function meetSheet_(name, cols){
 }
 function meetRows_(name, cols){
   var sh = meetSheet_(name, cols), n = sh.getLastRow() - 1;
-  var vals = n > 0 ? sh.getRange(2, 1, n, cols.length).getValues() : [];
+  var rg = n > 0 ? sh.getRange(2, 1, n, cols.length) : null, vals = rg ? rg.getValues() : [];
+  var tc = cols.indexOf('Время');   // время берём как видно в таблице (11:00), без сдвига часового пояса
+  if(rg && tc >= 0){ var disp = rg.getDisplayValues(); vals.forEach(function(v, i){ v[tc] = disp[i][tc]; }); }
   return {sh: sh, vals: vals, c: function(k){ return cols.indexOf(k); }};
 }
 function meetJson_(o){ return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -49,21 +52,8 @@ function meetDay_(v){ var tz = Session.getScriptTimeZone(); if(v instanceof Date
 function meetTime_(v){ if(v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'HH:mm'); return String(v || '').trim(); }
 function meetEsc_(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
-/* ---------- проверка подписи Telegram (initData) ---------- */
-function meetTgUser_(initData){
-  var token = PropertiesService.getScriptProperties().getProperty('BOT_TOKEN');
-  if(!token || !initData) return null;
-  var p = {}; String(initData).split('&').forEach(function(kv){ var i = kv.indexOf('='); if(i > 0) p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
-  var hash = p.hash; delete p.hash;
-  var check = Object.keys(p).sort().map(function(k){ return k + '=' + p[k]; }).join('\n');
-  var hex = function(b){ return b.map(function(x){ return ('0' + (x & 255).toString(16)).slice(-2); }).join(''); };
-  var secret = Utilities.computeHmacSha256Signature(Utilities.newBlob(token).getBytes(), Utilities.newBlob('WebAppData').getBytes());
-  var sig = hex(Utilities.computeHmacSha256Signature(Utilities.newBlob(check).getBytes(), secret));
-  if(sig !== hash) return null;
-  var authAge = (Date.now() / 1000) - (+p.auth_date || 0);
-  if(authAge > 7 * 86400) return null;
-  try{ return JSON.parse(p.user || 'null'); }catch(e){ return null; }
-}
+/* ---------- проверка подписи Telegram: verify_() из Код.gs ---------- */
+function meetTgUser_(initData){ var v = verify_(initData); return v && v.ok ? v.user : null; }
 
 /* ---------- doGet: kind=invite и kind=meetings ---------- */
 function inviteOutput_(e){
@@ -188,9 +178,4 @@ function meetSend_(chatId, html){
       reply_markup: {inline_keyboard: [[{text: '🗓 Подтвердить или перенести', web_app: {url: MEET_CATALOG + '?open=meetings'}}]]}})});
   return res.getResponseCode() === 200;
 }
-function meetNotify_(text){
-  var chat = PropertiesService.getScriptProperties().getProperty('MANAGERS_CHAT'); if(!chat) return;
-  var token = PropertiesService.getScriptProperties().getProperty('BOT_TOKEN'); if(!token) return;
-  UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    payload: JSON.stringify({chat_id: chat, text: text})});
-}
+function meetNotify_(text){ notify_(meetEsc_(text)); }   // в чаты из свойства CHAT_ID, как заявки и заказы
